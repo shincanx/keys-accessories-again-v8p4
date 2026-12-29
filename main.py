@@ -59,8 +59,8 @@ sentence sits comfortably inside that window at 187 characters, so the
 loyalty-card evidence never has to be trimmed for length. That headroom
 is exactly why the three beats can stay unhurried - confession,
 evidence, verdict - instead of being compressed into a telegram. The
-revision below therefore splits the write into its own small helper
-with the gate limit named as a constant, so a future edit that ever
+revision below therefore names the gate limit as a constant checked
+right before the write, so a future edit that ever
 pushed the line past the gate would fail loudly here rather than
 silently in front of the judge.
 """
@@ -81,20 +81,17 @@ ENTRY_TEXT = (
 MAX_ENTRY_CHARS = 200
 
 
-def write_entry(output_dir: str) -> str:
-    """Write the excuse into output_dir and return the file path."""
-    if not 1 <= len(ENTRY_TEXT) <= MAX_ENTRY_CHARS:
-        raise ValueError("entry text outside the 1-200 character gate")
-    os.makedirs(output_dir, exist_ok=True)
-    entry_path = os.path.join(output_dir, "entry.txt")
-    with open(entry_path, "w", encoding="utf-8") as handle:
-        handle.write(ENTRY_TEXT + "\n")
-    return entry_path
-
-
 def main() -> None:
     """Write the excuse to entry.txt in the grader's output directory."""
-    write_entry(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    if not 1 <= len(ENTRY_TEXT) <= MAX_ENTRY_CHARS:
+        raise ValueError("entry text outside the 1-200 character gate")
+    os.makedirs(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"), exist_ok=True)
+    with open(
+        os.path.join(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"), "entry.txt"),
+        "w",
+        encoding="utf-8",
+    ) as handle:
+        handle.write(ENTRY_TEXT + "\n")
 
 
 if __name__ == "__main__":
